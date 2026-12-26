@@ -36,7 +36,7 @@ internal sealed class Tray : ApplicationContext {
     readonly long[] modHookDown=new long[11];
     HotkeyConfig hotkeys;
     int reloadRetries;
-    bool enabled=true, trimOnPause=true, failed, closing;
+    bool enabled=true, trimOnPause=Settings.LoadTrim(Settings.Key), failed, closing;
     DateTime started;
     string status="";
     long Now {get{return clock.ElapsedMilliseconds;}}
@@ -162,7 +162,11 @@ internal sealed class Tray : ApplicationContext {
             }
         });
         var trimItem=new ToolStripMenuItem("Trim RAM when paused"){Checked=trimOnPause,CheckOnClick=true};
-        trimItem.CheckedChanged+=delegate {trimOnPause=trimItem.Checked;};
+        trimItem.CheckedChanged+=delegate {
+            trimOnPause=trimItem.Checked;
+            if(!Settings.SaveTrim(Settings.Key,trimOnPause))
+                icon.ShowBalloonTip(5000,"WhisperIdle","Could not save the trim setting. It applies until WhisperIdle exits.",ToolTipIcon.Warning);
+        };
         menu.Items.Add(trimItem);
         menu.Items.Add("Wake and exit",null,delegate {ExitThread();});
         icon.ContextMenuStrip=menu;

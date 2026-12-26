@@ -6,13 +6,13 @@ $out = Join-Path $PSScriptRoot 'dist'
 Push-Location $PSScriptRoot
 try {
     $flags = @('/nologo', '/warnaserror', '/optimize+', '/platform:x64', '/r:System.Management.dll', '/r:System.Web.Extensions.dll')
-    & $compiler @flags "/out:$out\Checks.exe" Renderer.cs Cycle.cs Hotkeys.cs Checks.cs
+    & $compiler @flags "/out:$out\Checks.exe" Renderer.cs Cycle.cs Hotkeys.cs Settings.cs Checks.cs
     if ($LASTEXITCODE) { throw 'Test compilation failed' }
     & "$out\Checks.exe"
     if ($LASTEXITCODE) { throw 'Checks failed' }
     foreach ($type in 'exe', 'winexe') {
         $name = if ($type -eq 'exe') { 'Trial' } else { 'WhisperIdle' }
-        & $compiler @flags "/target:$type" "/out:$out\$name.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll Renderer.cs Cycle.cs Hotkeys.cs Tray.cs
+        & $compiler @flags "/target:$type" "/out:$out\$name.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll Renderer.cs Cycle.cs Hotkeys.cs Settings.cs Tray.cs
         if ($LASTEXITCODE) { throw 'Build failed' }
     }
     if (Get-Process -Name Superwhisper -ErrorAction SilentlyContinue) {

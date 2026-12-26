@@ -62,6 +62,14 @@ internal class Checks {
             Assert(loaded.CanAutoPause && loaded.MatchDown(0x78,Mods.None)==KeyAction.PushToTalkDown,"load preferences from file");
         } finally { if(File.Exists(tmp))File.Delete(tmp); }
     }
+    static void CheckSettings(){
+        string sub=@"Software\WhisperIdleCheck"+Guid.NewGuid().ToString("N"), key=@"HKEY_CURRENT_USER\"+sub;
+        try{
+            Assert(Settings.LoadTrim(key),"trim defaults on");
+            Assert(Settings.SaveTrim(key,false) && !Settings.LoadTrim(key),"trim off is remembered");
+            Assert(Settings.SaveTrim(key,true) && Settings.LoadTrim(key),"trim on is remembered");
+        }finally{Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(sub,false);}
+    }
     static void Main(string[] args){
         if(args.Length>0 && args[0]=="worker"){
             byte[] buf=new byte[12*1024*1024];
@@ -82,6 +90,7 @@ internal class Checks {
         }
         var c=new Cycle();
         CheckHotkeys();
+        CheckSettings();
         c.Down(false);c.Down(false);c.Completed(5);
         Assert(c.Held && !c.Ready(60000,2,false),"held and repeat");
         c.Up(0,1);

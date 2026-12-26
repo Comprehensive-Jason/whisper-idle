@@ -34,8 +34,9 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 - **Run normally:** launch `dist\WhisperIdle.exe`.
 - **Run a timed diagnostic trial:** `.\dist\Trial.exe --trial 90` prints every state transition to the console for 90 seconds and exits cleanly with the renderer awake.
 - **Start at Windows logon:** place a shortcut to `dist\WhisperIdle.exe` in your Startup folder (`Win+R`, `shell:startup`) with arguments `--wait 120` so it waits up to 2 minutes for Superwhisper and its WebView2 renderer to finish starting.
+- **Start from the Start menu or a launcher such as Raycast:** place the same shortcut in `%APPDATA%\Microsoft\Windows\Start Menu\Programs`. Launching it while WhisperIdle is already running does nothing.
 - **Tray icon states:** green = awake, amber = waiting or cooling down, blue with pause bars (`||`) = renderer paused, gray = off or hotkey config error.
-- **Tray menu:** left-click keeps Superwhisper awake; right-click offers `Keep awake`, `Auto after next dictation`, `Pause now (only if idle)`, `Trim RAM when paused` (enabled by default), and `Wake and exit`. Use `Keep awake` before meetings, updates, or settings changes.
+- **Tray menu:** left-click keeps Superwhisper awake; right-click offers `Keep awake`, `Auto after next dictation`, `Pause now (only if idle)`, `Trim RAM when paused` (on by default; your choice is saved in `HKCU\Software\WhisperIdle`), and `Wake and exit`. Use `Keep awake` before meetings, updates, or settings changes.
 
 ## Limitations
 
