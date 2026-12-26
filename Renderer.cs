@@ -9,6 +9,7 @@ internal sealed class Renderer : IDisposable {
     [DllImport("ntdll.dll")] static extern int NtCreateProcessStateChange(out IntPtr s,uint access,IntPtr attributes,IntPtr process,ulong reserved);
     [DllImport("ntdll.dll")] static extern int NtChangeProcessState(IntPtr s,IntPtr process,int change,IntPtr extra,UIntPtr size,ulong reserved);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll")] static extern bool K32EmptyWorkingSet(IntPtr h);
     readonly Process process;
     readonly IntPtr handle;
     IntPtr state;
@@ -24,6 +25,10 @@ internal sealed class Renderer : IDisposable {
         state=s;
         rc=NtChangeProcessState(s,handle,0,IntPtr.Zero,UIntPtr.Zero,0);
         if(rc!=0){CloseHandle(s); state=IntPtr.Zero; throw new InvalidOperationException("Pause failed "+rc);}
+    }
+    public bool Trim() {
+        if(Exited) return false;
+        return K32EmptyWorkingSet(handle);
     }
     public bool Wake() {
         if(!Paused) return true;

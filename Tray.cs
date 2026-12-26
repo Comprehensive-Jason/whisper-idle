@@ -36,7 +36,7 @@ internal sealed class Tray : ApplicationContext {
     readonly long[] modHookDown=new long[11];
     HotkeyConfig hotkeys;
     int reloadRetries;
-    bool enabled=true, failed, closing;
+    bool enabled=true, trimOnPause=true, failed, closing;
     DateTime started;
     string status="";
     long Now {get{return clock.ElapsedMilliseconds;}}
@@ -158,9 +158,12 @@ internal sealed class Tray : ApplicationContext {
         menu.Items.Add("Auto after next dictation",null,delegate {Disable();enabled=true;Refresh();});
         menu.Items.Add("Pause now (only if idle)",null,delegate {
             if(hotkeys.Error==null && !cycle.Held && !cycle.Waiting && !InApp() && !target.MicBusy() && !target.Gone){
-                enabled=true; target.View.Pause(); Refresh();
+                enabled=true; PauseAndTrim(); Refresh();
             }
         });
+        var trimItem=new ToolStripMenuItem("Trim RAM when paused"){Checked=trimOnPause,CheckOnClick=true};
+        trimItem.CheckedChanged+=delegate {trimOnPause=trimItem.Checked;};
+        menu.Items.Add(trimItem);
         menu.Items.Add("Wake and exit",null,delegate {ExitThread();});
         icon.ContextMenuStrip=menu;
         icon.MouseClick+=delegate(object o,MouseEventArgs e){if(e.Button==MouseButtons.Left)Disable();};
@@ -262,6 +265,13 @@ internal sealed class Tray : ApplicationContext {
                 cycle.Completed(Now);
         }catch(IOException){cycle.Cancel();}
     }
+    void PauseAndTrim(){
+        target.View.Pause();
+        if(trimOnPause){
+            bool trimmed=target.View.Trim();
+            if(trace)Console.WriteLine(Now+" ms Working set trim "+(trimmed?"ok":"failed"));
+        }
+    }
     void Tick(object sender,EventArgs args){
         if(failed || target.Gone){ExitThread();return;}
         if(hotkeys.Error!=null){
@@ -276,7 +286,7 @@ internal sealed class Tray : ApplicationContext {
                 if(InApp()){
                     cycle.Cancel();
                 }else if(cycle.Ready(Now,GetClipboardSequenceNumber(),target.MicBusy())){
-                    target.View.Pause();
+                    PauseAndTrim();
                 }
             }
         }

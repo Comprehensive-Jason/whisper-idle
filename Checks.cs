@@ -64,8 +64,11 @@ internal class Checks {
     }
     static void Main(string[] args){
         if(args.Length>0 && args[0]=="worker"){
+            byte[] buf=new byte[12*1024*1024];
+            for(int i=0;i<buf.Length;i+=4096)buf[i]=(byte)(i&255);
             var t=Stopwatch.StartNew(); var beat=EventWaitHandle.OpenExisting(args[1]);
             while(t.ElapsedMilliseconds<15000){beat.Set();Thread.Sleep(20);}
+            GC.KeepAlive(buf);
             return;
         }
         if(args.Length>0 && args[0]=="owner"){
@@ -103,6 +106,13 @@ internal class Checks {
                     for(int i=0;i<2;i++){
                         r.Pause();beat.Reset();
                         Assert(!beat.WaitOne(350),"paused worker");
+                        if(i==0){
+                            child.Refresh();
+                            long beforeWs=child.WorkingSet64;
+                            Assert(r.Trim(),"trim working set");
+                            child.Refresh();
+                            Assert(child.WorkingSet64<beforeWs/2,"working set dropped ("+(beforeWs/1048576)+"MB -> "+(child.WorkingSet64/1048576)+"MB)");
+                        }
                         Assert(r.Wake(),"resume status");
                         Assert(beat.WaitOne(2000),"worker runs again");
                     }

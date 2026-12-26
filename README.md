@@ -10,7 +10,7 @@ While Superwhisper sits idle on Windows, its WebView2 main window stays active i
 
 1. **Starts awake** and reads your configured shortcuts from `%LOCALAPPDATA%\com.superwhisper.app\preferences.json` (`pushToTalkShortcut`, `toggleRecordingShortcut`, `clickToTalkShortcut`, `modeSelectShortcut`, `cancelRecordingShortcut`, and `p2t`). It watches `preferences.json` and reloads automatically if you change shortcuts in Superwhisper.
 2. **Wakes on hotkey:** A low-level Windows keyboard hook (`WH_KEYBOARD_LL`) listens only for your configured Superwhisper shortcuts (including keys re-injected by keyboard remappers such as Kanata). On push-to-talk key-down, it wakes the renderer before Superwhisper processes the dictation.
-3. **Waits for completion, then suspends:** After push-to-talk key-up, it waits for both a new `performance.json` paired with a fresh `Output.wav` under `%LOCALAPPDATA%\com.superwhisper.app\recordings\` and a clipboard sequence-number change, then waits 10 seconds of quiet time before suspending the single WebView2 renderer process.
+3. **Waits for completion, then suspends:** After push-to-talk key-up, it waits for both a new `performance.json` paired with a fresh `Output.wav` under `%LOCALAPPDATA%\com.superwhisper.app\recordings\` and a clipboard sequence-number change, then waits 10 seconds of quiet time before suspending the single WebView2 renderer process and trimming its working set (`K32EmptyWorkingSet`). Trimming hands idle renderer RAM pages back to Windows' Standby list/pagefile (without changing committed allocations). On the test laptop, Superwhisper's WebView2 figure in Task Manager fell from about 100 MB to 21 MB while paused. Trimming can be toggled off in the tray menu if you ever notice wake latency.
 4. **Fails safe:**
    - Missing completion evidence after 90 seconds leaves the renderer awake.
    - Toggle, click-to-talk, and mode-select shortcuts wake the renderer and leave it awake (no auto-pause) until your next push-to-talk dictation.
@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 - **Run a timed diagnostic trial:** `.\dist\Trial.exe --trial 90` prints every state transition to the console for 90 seconds and exits cleanly with the renderer awake.
 - **Start at Windows logon:** place a shortcut to `dist\WhisperIdle.exe` in your Startup folder (`Win+R`, `shell:startup`) with arguments `--wait 120` so it waits up to 2 minutes for Superwhisper and its WebView2 renderer to finish starting.
 - **Tray icon states:** green = awake, amber = waiting or cooling down, blue with pause bars (`||`) = renderer paused, gray = off or hotkey config error.
-- **Tray menu:** left-click keeps Superwhisper awake; right-click offers `Keep awake`, `Auto after next dictation`, `Pause now (only if idle)`, and `Wake and exit`. Use `Keep awake` before meetings, updates, or settings changes.
+- **Tray menu:** left-click keeps Superwhisper awake; right-click offers `Keep awake`, `Auto after next dictation`, `Pause now (only if idle)`, `Trim RAM when paused` (enabled by default), and `Wake and exit`. Use `Keep awake` before meetings, updates, or settings changes.
 
 ## Limitations
 
