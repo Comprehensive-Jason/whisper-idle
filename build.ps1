@@ -12,7 +12,7 @@ try {
     if ($LASTEXITCODE) { throw 'Checks failed' }
     foreach ($type in 'exe', 'winexe') {
         $name = if ($type -eq 'exe') { 'Trial' } else { 'WhisperIdle' }
-        & $compiler @flags "/target:$type" "/out:$out\$name.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll Renderer.cs Cycle.cs Hotkeys.cs Settings.cs Tray.cs
+        & $compiler @flags "/target:$type" "/out:$out\$name.exe" /win32icon:WhisperIdle.ico /r:System.Windows.Forms.dll /r:System.Drawing.dll Renderer.cs Cycle.cs Hotkeys.cs Settings.cs Tray.cs
         if ($LASTEXITCODE) { throw 'Build failed' }
     }
     if (Get-Process -Name Superwhisper -ErrorAction SilentlyContinue) {
